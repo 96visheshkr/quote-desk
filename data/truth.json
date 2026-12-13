@@ -1,0 +1,526 @@
+{
+ "fx_usd_inr": 85.0,
+ "truth": {
+  "A": {
+   "L01": {
+    "per_box_inr": 9.81
+   },
+   "L02": {
+    "per_box_inr": 10.59
+   },
+   "L03": {
+    "per_box_inr": 10.78
+   },
+   "L04": {
+    "per_box_inr": 10.84
+   },
+   "L05": {
+    "per_box_inr": 11.91
+   },
+   "L06": {
+    "per_box_inr": 11.79
+   },
+   "L07": {
+    "per_box_inr": 11.06
+   },
+   "L08": {
+    "per_box_inr": 8.12
+   },
+   "L09": {
+    "per_box_inr": 5.89
+   },
+   "L10": {
+    "per_box_inr": 10.84
+   },
+   "L11": {
+    "per_box_inr": 18.2
+   },
+   "L12": {
+    "per_box_inr": 4.93
+   },
+   "L13": {
+    "per_box_inr": 30.34
+   },
+   "L14": {
+    "per_box_inr": 31.32
+   },
+   "L15": {
+    "per_box_inr": 28.11
+   },
+   "L16": {
+    "per_box_inr": 25.51
+   },
+   "L17": {
+    "per_box_inr": 32.25
+   },
+   "L18": {
+    "per_box_inr": 31.84
+   },
+   "L19": {
+    "per_box_inr": 27.45
+   },
+   "L20": {
+    "per_box_inr": 43.19
+   },
+   "L21": {
+    "per_box_inr": 48.9
+   },
+   "L22": {
+    "per_box_inr": 21.93
+   },
+   "L23": {
+    "per_box_inr": 59.35
+   },
+   "L24": {
+    "per_box_inr": 69.88
+   },
+   "L25": {
+    "per_box_inr": 86.1
+   },
+   "L26": {
+    "per_box_inr": 10.36
+   },
+   "L27": {
+    "per_box_inr": 29.05
+   },
+   "L28": {
+    "per_box_inr": 12.48
+   },
+   "L29": {
+    "per_box_inr": 41.46
+   },
+   "L30": {
+    "per_box_inr": 18.34
+   }
+  },
+  "B": {
+   "L01": {
+    "per_box_inr": 9.9
+   },
+   "L02": {
+    "per_box_inr": 10.54
+   },
+   "L03": {
+    "per_box_inr": 10.49
+   },
+   "L04": {
+    "per_box_inr": 10.52
+   },
+   "L05": {
+    "per_box_inr": 11.13
+   },
+   "L06": {
+    "per_box_inr": 11.34
+   },
+   "L07": {
+    "per_box_inr": 11.44
+   },
+   "L08": {
+    "per_box_inr": 7.9
+   },
+   "L09": {
+    "per_box_inr": 5.89
+   },
+   "L10": {
+    "per_box_inr": 10.77
+   },
+   "L11": {
+    "per_box_inr": 18.39
+   },
+   "L12": {
+    "per_box_inr": 4.9
+   },
+   "L13": {
+    "per_box_inr": 30.8
+   },
+   "L14": {
+    "per_box_inr": 30.52
+   },
+   "L15": {
+    "per_box_inr": 27.69
+   },
+   "L16": {
+    "per_box_inr": 25.77
+   },
+   "L17": {
+    "per_box_inr": 31.38
+   },
+   "L18": {
+    "per_box_inr": 31.27
+   },
+   "L19": {
+    "per_box_inr": 27.36
+   },
+   "L20": {
+    "per_box_inr": 41.79
+   },
+   "L21": {
+    "per_box_inr": 48.4
+   },
+   "L22": {
+    "per_box_inr": 21.46
+   },
+   "L23": {
+    "per_box_inr": 56.1
+   },
+   "L24": {
+    "per_box_inr": 71.47
+   },
+   "L25": {
+    "per_box_inr": 83.86
+   },
+   "L26": {
+    "per_box_inr": 10.46
+   },
+   "L27": {
+    "per_box_inr": 27.59
+   },
+   "L28": {
+    "per_box_inr": 12.14
+   },
+   "L29": {
+    "per_box_inr": 42.82
+   },
+   "L30": {
+    "per_box_inr": 17.99
+   }
+  },
+  "C": {
+   "L01": {
+    "per_box_inr": 9.45
+   },
+   "L02": {
+    "per_box_inr": 9.89
+   },
+   "L03": {
+    "per_box_inr": 9.97
+   },
+   "L04": {
+    "per_box_inr": 10.42
+   },
+   "L05": {
+    "per_box_inr": 11.01
+   },
+   "L06": {
+    "per_box_inr": 10.94
+   },
+   "L07": {
+    "per_box_inr": 10.85
+   },
+   "L08": {
+    "per_box_inr": 7.75
+   },
+   "L09": {
+    "per_box_inr": 5.63
+   },
+   "L10": {
+    "per_box_inr": 10.17
+   },
+   "L11": {
+    "per_box_inr": 16.76
+   },
+   "L12": {
+    "per_box_inr": 4.78
+   },
+   "L13": {
+    "per_box_inr": 28.46
+   },
+   "L14": {
+    "per_box_inr": 29.24
+   },
+   "L15": {
+    "per_box_inr": 27.4
+   },
+   "L16": {
+    "per_box_inr": 23.63
+   },
+   "L17": {
+    "per_box_inr": 29.15
+   },
+   "L18": {
+    "per_box_inr": 28.71
+   },
+   "L19": {
+    "per_box_inr": 24.18
+   },
+   "L20": {
+    "per_box_inr": 40.01
+   },
+   "L21": {
+    "per_box_inr": 42.25
+   },
+   "L22": {
+    "per_box_inr": 20.33
+   },
+   "L26": {
+    "per_box_inr": 9.5
+   },
+   "L27": {
+    "per_box_inr": 27.77
+   },
+   "L28": {
+    "per_box_inr": 10.89
+   },
+   "L29": {
+    "per_box_inr": 38.42
+   },
+   "L30": {
+    "per_box_inr": 16.64
+   }
+  },
+  "D": {
+   "L01": {
+    "per_box_inr": 9.82
+   },
+   "L02": {
+    "per_box_inr": 9.93
+   },
+   "L03": {
+    "per_box_inr": 10.08
+   },
+   "L04": {
+    "per_box_inr": 10.72
+   },
+   "L05": {
+    "per_box_inr": 11.72
+   },
+   "L06": {
+    "per_box_inr": 11.69
+   },
+   "L07": {
+    "per_box_inr": 11.3
+   },
+   "L08": {
+    "per_box_inr": 7.55
+   },
+   "L09": {
+    "per_box_inr": 5.77
+   },
+   "L10": {
+    "per_box_inr": 10.21
+   },
+   "L11": {
+    "per_box_inr": 18.61
+   },
+   "L12": {
+    "per_box_inr": 5.07
+   },
+   "L13": {
+    "per_box_inr": 28.01
+   },
+   "L14": {
+    "per_box_inr": 28.09
+   },
+   "L15": {
+    "per_box_inr": 26.83
+   },
+   "L16": {
+    "per_box_inr": 24.15
+   },
+   "L17": {
+    "per_box_inr": 30.32
+   },
+   "L18": {
+    "per_box_inr": 29.5
+   },
+   "L19": {
+    "per_box_inr": 25.32
+   },
+   "L20": {
+    "per_box_inr": 39.36
+   },
+   "L21": {
+    "per_box_inr": 44.43
+   },
+   "L22": {
+    "per_box_inr": 21.36
+   },
+   "L23": {
+    "per_box_inr": 55.23
+   },
+   "L24": {
+    "per_box_inr": 70.65
+   },
+   "L25": {
+    "per_box_inr": 85.88
+   },
+   "L26": {
+    "per_box_inr": 10.18
+   },
+   "L27": {
+    "per_box_inr": 28.39
+   },
+   "L28": {
+    "per_box_inr": 11.78
+   },
+   "L29": {
+    "per_box_inr": 38.66
+   },
+   "L30": {
+    "per_box_inr": 18.02
+   }
+  },
+  "E": {
+   "L01": {
+    "per_box_inr": 8.13,
+    "quoted": "38/kg",
+    "basis": "per_kg"
+   },
+   "L02": {
+    "per_box_inr": 9.01,
+    "quoted": "38/kg",
+    "basis": "per_kg"
+   },
+   "L03": {
+    "per_box_inr": 8.78,
+    "quoted": "38/kg",
+    "basis": "per_kg"
+   },
+   "L04": {
+    "per_box_inr": 9.31,
+    "quoted": "38/kg",
+    "basis": "per_kg"
+   },
+   "L05": {
+    "per_box_inr": 9.92,
+    "quoted": "38/kg",
+    "basis": "per_kg"
+   },
+   "L06": {
+    "per_box_inr": 9.96,
+    "quoted": "38/kg",
+    "basis": "per_kg"
+   },
+   "L07": {
+    "per_box_inr": 9.54,
+    "quoted": "38/kg",
+    "basis": "per_kg"
+   },
+   "L08": {
+    "per_box_inr": 6.42,
+    "quoted": "38/kg",
+    "basis": "per_kg"
+   },
+   "L09": {
+    "per_box_inr": 4.56,
+    "quoted": "38/kg",
+    "basis": "per_kg"
+   },
+   "L10": {
+    "per_box_inr": 9.01,
+    "quoted": "38/kg",
+    "basis": "per_kg"
+   },
+   "L11": {
+    "per_box_inr": 16.42,
+    "quoted": "38/kg",
+    "basis": "per_kg"
+   },
+   "L12": {
+    "per_box_inr": 3.61,
+    "quoted": "38/kg",
+    "basis": "per_kg"
+   },
+   "L13": {
+    "per_box_inr": 28.06,
+    "quoted": "42/kg",
+    "basis": "per_kg"
+   },
+   "L14": {
+    "per_box_inr": 28.06,
+    "quoted": "42/kg",
+    "basis": "per_kg"
+   },
+   "L15": {
+    "per_box_inr": 26.59,
+    "quoted": "42/kg",
+    "basis": "per_kg"
+   },
+   "L16": {
+    "per_box_inr": 23.81,
+    "quoted": "42/kg",
+    "basis": "per_kg"
+   },
+   "L17": {
+    "per_box_inr": 29.4,
+    "quoted": "42/kg",
+    "basis": "per_kg"
+   },
+   "L18": {
+    "per_box_inr": 28.27,
+    "quoted": "42/kg",
+    "basis": "per_kg"
+   },
+   "L19": {
+    "per_box_inr": 24.95,
+    "quoted": "42/kg",
+    "basis": "per_kg"
+   },
+   "L20": {
+    "per_box_inr": 40.53,
+    "quoted": "42/kg",
+    "basis": "per_kg"
+   },
+   "L21": {
+    "per_box_inr": 43.93,
+    "quoted": "42/kg",
+    "basis": "per_kg"
+   },
+   "L22": {
+    "per_box_inr": 20.62,
+    "quoted": "42/kg",
+    "basis": "per_kg"
+   },
+   "L23": {
+    "per_box_inr": 57.13,
+    "basis": "per_box",
+    "note": "from FY26 rate card photo"
+   },
+   "L24": {
+    "per_box_inr": 70.38,
+    "basis": "per_box",
+    "note": "from FY26 rate card photo"
+   },
+   "L25": {
+    "per_box_inr": 87.75,
+    "basis": "per_box",
+    "note": "from FY26 rate card photo"
+   },
+   "L26": {
+    "per_box_inr": 10.58,
+    "basis": "per_box",
+    "note": "from FY26 rate card photo"
+   },
+   "L27": {
+    "per_box_inr": 29.21,
+    "basis": "per_box",
+    "note": "from FY26 rate card photo"
+   },
+   "L28": {
+    "per_box_inr": 12.06,
+    "basis": "per_box",
+    "note": "from FY26 rate card photo"
+   },
+   "L29": {
+    "per_box_inr": 42.13,
+    "basis": "per_box",
+    "note": "from FY26 rate card photo"
+   },
+   "L30": {
+    "per_box_inr": 18.04,
+    "basis": "per_box",
+    "note": "from FY26 rate card photo"
+   }
+  }
+ },
+ "lastyr": {
+  "L23": 57.13,
+  "L24": 70.38,
+  "L25": 87.75,
+  "L26": 10.58,
+  "L27": 29.21,
+  "L28": 12.06,
+  "L29": 42.13,
+  "L30": 18.04
+ }
+}
