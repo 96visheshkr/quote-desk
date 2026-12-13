@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote Desk</title>
+<meta name="claude:search" content="A procurement prototype that drafts a request for quotation with an AI co-pilot, reads messy supplier replies (Excel, PDF, Word, email, a phone photo) with AI, lines them up in one comparison with confidence flags and sources, and lets a buyer ask questions in plain language. Aluminium and black instrument styling with an orange accent. Also known as an RFQ comparison tool or bid analysis workbench.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1d1f22);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#5b5f66,#a0a5ad);--line:light-dark(#c9ccd1,#33363b);--hot:#ff4f00;--ok:light-dark(#0f7a43,#4cd38a);--warn:light-dark(#a35a00,#ffb44c);--bad:light-dark(#b3122e,#ff7a8c);--warnbg:light-dark(#fff1dc,#3a2a12);--badbg:light-dark(#fde6ea,#3b1820);--okbg:light-dark(#e2f4ea,#123222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:500}
+button.pri{background:var(--ink);color:var(--bg)}button.hot{background:var(--hot);border-color:var(--hot);color:#fff}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,select,textarea{font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);padding:9px 11px}
+.mono{font-family:"Geist Mono",ui-monospace,monospace}.mute{color:var(--mute)}.small{font-size:13px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:18px max(3vw,16px);border-bottom:1.5px solid var(--ink)}
+.top h1{font-size:clamp(24px,3vw,34px)}.top p{margin:2px 0 0;color:var(--mute);font-size:14px}
+#ai{display:flex;gap:10px;align-items:center;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mute);display:inline-block}.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
+nav{display:flex;gap:0;overflow-x:auto;border-bottom:1.5px solid var(--line);padding:0 max(3vw,16px)}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;flex:none;padding:0 16px;min-height:52px;color:var(--mute)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--hot)}
+nav b{font-family:"Geist Mono",monospace;font-weight:500;margin-right:6px}
+main{max-width:1320px;margin:0 auto;padding:22px max(3vw,16px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}
+@media(max-width:900px){.g2{grid-template-columns:minmax(0,1fr)}}
+section[hidden]{display:none}
+.lead{font-size:15px;color:var(--mute);max-width:80ch;margin:6px 0 16px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.chip.ok{background:var(--okbg);border-color:transparent;color:var(--ok)}.chip.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}.chip.bad{background:var(--badbg);border-color:transparent;color:var(--bad)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<header class="top">
+ <div><h1>Quote Desk</h1><p>Corrugated packaging RFx, FY 2027 · Pune plant · prototype with fictional suppliers and prices</p></div>
+ <div id="ai"><span class="dot" id="aiDot"></span><span id="aiTxt">Connecting to Claude…</span><button id="bKey" class="small" style="min-height:36px">AI settings</button></div>
+</header>
+<nav role="tablist" id="tabs">
+ <button role="tab" data-t="draft"><b>1</b>Draft RFx</button>
+ <button role="tab" data-t="send"><b>2</b>Send</button>
+ <button role="tab" data-t="read"><b>3</b>Read replies</button>
+ <button role="tab" data-t="compare"><b>4</b>Compare</button>
+ <button role="tab" data-t="ask"><b>5</b>Ask</button>
+</nav>
+<main>
+
+<style>
+.chat{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow:auto;padding-right:4px}
+.msg{padding:10px 13px;border-radius:10px;max-width:92%;white-space:pre-wrap;font-size:15px}
+.msg.u{align-self:flex-end;background:var(--ink);color:var(--bg)}.msg.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.ask{display:flex;gap:8px;margin-top:12px}.ask textarea{flex:1;min-height:76px;resize:vertical}
+.rfx h3{font-size:15px;margin:14px 0 6px}.rfx dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px}.rfx dt{color:var(--mute)}
+.rfx ol{margin:0;padding-left:20px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:600;font-size:12.5px;color:var(--mute)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section id="draft" hidden>
+ <h2>Talk the RFx into existence</h2>
+ <p class="lead">Describe what you need. The co-pilot works from the plant's item master (30 corrugated items with specs and annual volumes) and drafts the scope, line items, supplier questionnaire and terms. Ask it to change anything.</p>
+ <div class="g2">
+  <div class="card"><div class="chat" id="dChat"></div>
+   <div class="ask"><textarea id="dIn" aria-label="Message to the RFx co-pilot">I need an RFx for all our corrugated boxes, sheets and pads for FY27, delivered to the Pune plant monthly. Suppliers must have valid ISO 9001 and give BCT test reports with every lot. Ask about recycled content, capacity and lead time. 60-day payment terms preferred.</textarea><button class="pri" id="dGo">Send</button></div>
+   <p class="note" id="dNote"></p></div>
+  <div class="card rfx" id="rfxView"></div>
+ </div>
+</section>
+
+<section id="send" hidden>
+ <h2>Send to suppliers</h2>
+ <p class="lead">Email is stubbed in this prototype: nothing leaves the page. The buyer picks suppliers and the channel; replies come back in any format and are not forced into a template.</p>
+ <div class="card"><div class="scroll"><table><thead><tr><th>Supplier</th><th>City</th><th>Channel</th><th>Status</th></tr></thead><tbody id="vList"></tbody></table></div>
+ <div class="row" style="margin-top:14px"><button class="pri" id="bSend">Send RFx to 5 suppliers</button><span class="mute small" id="sendNote"></span></div></div>
+ <div class="card" style="margin-top:16px"><h3 style="font-size:16px;margin-bottom:8px">Outgoing email preview</h3><pre class="mono small" id="mailPrev" style="white-space:pre-wrap;margin:0"></pre></div>
+</section>
+
+<style>
+.inbox{display:grid;gap:12px}
+.rep{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.rep h3{font-size:16px}.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.prog{height:4px;background:var(--line);border-radius:4px;overflow:hidden;grid-column:1/-1}.prog i{display:block;height:100%;width:0;background:var(--hot);transition:width .4s}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mute)}
+.preview{grid-column:1/-1;display:none}.preview.on{display:block}
+.preview pre{max-height:260px;overflow:auto;background:var(--bg);padding:10px;border-radius:8px;font-size:12.5px;white-space:pre-wrap}
+.preview img{max-width:320px;width:100%;border-radius:8px}
+</style>
+<section id="read" hidden>
+ <h2>Read every reply, whatever shape it arrives in</h2>
+ <p class="lead">Each reply is parsed in the browser (Excel, PDF, Word, plain email) or sent as an image (the phone photo), then Claude extracts prices, units, currency, commercial terms and questionnaire answers, with a verbatim source and a confidence for each value. Conversions are then done in code, not by the model.</p>
+ <div class="row" style="margin-bottom:14px"><button class="hot" id="bExtractAll">Extract all replies</button><span class="mute small" id="exNote"></span></div>
+ <div class="inbox" id="inbox"></div>
+ <div class="drop" style="margin-top:14px"><label for="upl">Add another reply (any Excel, PDF, Word, text or image file): </label><input type="file" id="upl" multiple></div>
+</section>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end;margin-bottom:14px}
+.ctl label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.ctl input[type=number]{width:110px}
+.tog{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)!important}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{display:block;font-size:24px;font-weight:600}.kpi span{font-size:13px;color:var(--mute)}
+#cmp td.c{cursor:pointer;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#cmp td.c:hover{outline:2px solid var(--hot);outline-offset:-2px}
+#cmp td.best{background:var(--okbg);font-weight:600}
+#cmp td.rev{box-shadow:inset 3px 0 var(--warn)}#cmp td.miss{color:var(--mute);text-align:center}
+#cmp tfoot td{font-weight:600;border-top:2px solid var(--ink)}
+.flag{color:var(--warn);font-size:11px;vertical-align:super;margin-left:2px}
+.qtab td{font-size:13px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(480px,100%);background:var(--card);border-left:1.5px solid var(--ink);padding:20px;overflow:auto;z-index:20;transform:translateX(100%);transition:transform .25s}
+.drawer.on{transform:none}
+.drawer h3{font-size:18px}.drawer .src{background:var(--bg);border-left:3px solid var(--hot);padding:8px 10px;font-size:13.5px;white-space:pre-wrap;margin:8px 0}
+.steps{margin:8px 0;padding-left:18px;font-size:14px}
+</style>
+<section id="compare" hidden>
+ <h2 id="cmpTitle">Side-by-side comparison</h2>
+ <p class="lead">Every cell is the price per box in INR after conversion. Click a cell to see the source text, how it was converted, and to confirm or correct it. Amber marks values a person should check before an award.</p>
+ <div class="ctl">
+  <label>USD to INR (buyer-set)<input type="number" step="0.01" id="fx"></label>
+  <label>Freight estimate where quoted extra (% of price)<input type="number" step="0.5" id="frt"></label>
+  <span class="tog"><input type="checkbox" id="landed"><label for="landed">Add freight estimate (landed cost)</label></span>
+  <span class="tog"><input type="checkbox" id="cond"><label for="cond">Apply conditional discounts</label></span>
+ </div>
+ <div class="kpis" id="kpis"></div>
+ <div class="card"><div class="scroll"><table id="cmp"></table></div></div>
+ <h3 style="margin:22px 0 8px">Questionnaire and commercial terms</h3>
+ <div class="card"><div class="scroll"><table class="qtab" id="qtab"></table></div></div>
+ <div class="card" style="margin-top:14px"><div class="row"><button id="bAcc">Check accuracy against the answer key</button><span class="small mute">Demo only. The fabricated dataset has a hidden answer key; extraction never sees it.</span></div><p class="small" id="accNote" style="margin:8px 0 0"></p></div>
+ <div class="row" style="margin-top:14px"><button id="bExpCmp">Download comparison (Excel)</button><button id="bCopyCmp">Copy as CSV</button><span class="mute small" id="cmpNote"></span></div>
+</section>
+
+<style>
+.qa{display:flex;flex-direction:column;gap:14px}
+.ans{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.ans .q{font-weight:600;margin-bottom:6px}.ans .t{white-space:pre-wrap}
+.ans details{margin-top:10px;font-size:13px}.ans details pre{background:var(--bg);padding:8px;border-radius:8px;max-height:260px;overflow:auto;white-space:pre-wrap}
+.sugs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}.sugs button{min-height:38px;font-size:14px;border-color:var(--line);text-align:left}
+.bars{display:grid;gap:6px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}.bar i{display:block;height:14px;background:var(--ink);border-radius:3px}.bar i.h{background:var(--hot)}
+</style>
+<section id="ask" hidden>
+ <h2>Ask the comparison anything</h2>
+ <p class="lead">Questions run as real analysis: Claude reads the extracted data through tools and writes small calculations that run in a sandbox. Every answer shows its working and says when it relied on values nobody has confirmed yet.</p>
+ <div class="sugs" id="sugs"></div>
+ <div class="qa" id="qa"></div>
+ <div class="ask"><textarea id="qIn" aria-label="Question about the comparison" placeholder="e.g. What if we split it, cheapest per line, but only among vendors who cleared the quality questionnaire?"></textarea><button class="pri" id="qGo">Ask</button></div>
+</section>
+</main>
+
+<aside class="drawer" id="drawer" aria-label="Value details"></aside>
+
+<div id="keyDlg" class="drawer" style="z-index:30">
+ <h3>AI connection</h3>
+ <p class="small">On claude.ai this page uses Claude through your claude.ai account, with no key. Anywhere else (for example the GitHub Pages copy), paste an Anthropic API key. It stays in this browser only and is sent only to api.anthropic.com.</p>
+ <label class="small" for="kIn">Anthropic API key</label><input id="kIn" type="password" style="width:100%;margin:4px 0 10px" autocomplete="off">
+ <label class="small" for="kModel">Model</label><input id="kModel" style="width:100%;margin:4px 0 14px" value="claude-sonnet-5-5">
+ <div class="row"><button class="pri" id="kSave">Save</button><button id="kClose">Close</button><button id="bReset" style="margin-left:auto">Reset demo</button></div>
+</div>
+
+<script src="lib/xlsx.core.min.js"></script>
+<script src="lib/mammoth.browser.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="samples/office_files.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
