@@ -110,7 +110,7 @@ Pacific Pack Solutions | Singapore - Chennai
 open(OUT+"D_Pacific_Pack_email.txt","w").write(D)
 
 # ---------- E: one-line email + angled photo of last year's rate card ----------
-E="""From: ganeshcartons.bhosari@gmail.example
+E="""From: ganeshcartons.nashik@gmail.example
 To: buyer@yourco.example
 Subject: Re: RFQ corrugated packaging FY27
 Date: Mon, 8 Dec 2026 21:07 +0530
@@ -128,7 +128,7 @@ fb=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",54
 fr=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",30)
 fs=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",24)
 dr.text((90,80),"GANESH CARTONS",font=fb,fill=(30,30,90))
-dr.text((90,150),"Bhosari MIDC, Pune  -  Ph 98xxxxxx21",font=fs,fill=(60,60,60))
+dr.text((90,150),"Satpur MIDC, Nashik  -  Ph 98xxxxxx21",font=fs,fill=(60,60,60))
 dr.text((90,210),"RATE CARD  FY 2025-26  (per piece, Rs., ex-factory)",font=fr,fill=(20,20,20))
 y=290
 dr.line((80,y-10,W-80,y-10),fill=(0,0,0),width=3)

@@ -12,7 +12,7 @@ const VENDORS=[
  {id:"B",name:"Kaveri Corrugators",city:"Hosur",email:"sales@kavericorr.example",files:["B_Kaveri_Corrugators_offer.pdf"]},
  {id:"C",name:"Deccan Box Works",city:"Hyderabad",email:"venkatesh@deccanbox.example",files:["C_Deccan_Box_Works_proposal.docx"]},
  {id:"D",name:"Pacific Pack Solutions",city:"Chennai / Singapore",email:"quotes@pacificpack.example",files:["D_Pacific_Pack_email.txt"]},
- {id:"E",name:"Ganesh Cartons",city:"Bhosari, Pune",email:"ganeshcartons.bhosari@gmail.example",files:["E_Ganesh_Cartons_email.txt","E_Ganesh_rate_card_photo.jpg"]}];
+ {id:"E",name:"Ganesh Cartons",city:"Satpur, Nashik",email:"ganeshcartons.nashik@gmail.example",files:["E_Ganesh_Cartons_email.txt","E_Ganesh_rate_card_photo.jpg"]}];
 const DEFAULT_Q=[
  {id:"q1",question:"Do you hold a valid ISO 9001 certificate? Give the expiry date.",critical:true},
  {id:"q2",question:"Will you provide BCT/ECT test reports with every lot?",critical:true},
@@ -24,6 +24,7 @@ function fresh(){return{rfx:null,rfxChat:[],sent:false,ext:{},extra:[],over:{},a
 function load(){try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S=fresh()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
+(S.qa||[]).forEach(a=>{if(a.pending){delete a.pending;a.error="Interrupted before it finished (the page was closed or hidden). Please ask again."}});
 let ITEMS=[];
 const vendors=()=>VENDORS.concat(S.extra||[]);
 const rfxLines=()=>S.rfx?ITEMS.filter(i=>S.rfx.line_ids.includes(i.id)):ITEMS;
@@ -65,8 +66,19 @@ async function ai({system="",user,images=[],tools=null,tier="default",maxTokens=
 }
 function why(e){const m=String(e&&e.message||e);return/hidden/i.test(m)?m+". Keep this tab visible while Claude works, then try again.":/not_granted/i.test(m)?"Claude access was not allowed for this page.":m}
 function parseJSON(t){
- const s=t.replace(/```json|```/g,"");const a=s.indexOf("{"),b=s.lastIndexOf("}");
- if(a<0||b<a)throw new Error("The model did not return JSON.");return JSON.parse(s.slice(a,b+1));
+ const s=String(t||"").replace(/```json|```/g,"");const a=s.indexOf("{"),b=s.lastIndexOf("}");
+ if(a<0||b<a)throw new Error("The model did not return JSON.");
+ const body=s.slice(a,b+1);
+ try{return JSON.parse(body)}catch(e){
+  const fixed=body.replace(/[\u201c\u201d]/g,'"').replace(/,\s*([}\]])/g,"$1");
+  return JSON.parse(fixed);
+ }
+}
+async function parseOrRepair(t,shape){
+ try{return parseJSON(t)}catch(e){
+  const r=await ai({system:"You repair malformed JSON. Return ONLY the corrected JSON, with the same content and keys. Escape any double quotes inside strings. No commentary.",user:(shape?`Expected shape: ${shape}\n\n`:"")+"Malformed JSON:\n"+String(t).slice(0,30000),tier:"quick",maxTokens:12000});
+  return parseJSON(r);
+ }
 }
 
 /* ---------------- tabs ---------------- */
@@ -95,7 +107,7 @@ $("dGo").onclick=async()=>{
  try{
   const sys=`You are an RFx co-pilot for a category buyer at an Indian FMCG manufacturer. Draft or revise a request for quotation from the conversation. Use only items from the item master; select them by id. Write a supplier questionnaire (4 to 7 questions); mark as critical only the questions the buyer says suppliers must meet. Terms are short strings. Reply ONLY with JSON: {"reply":"what you did and anything you need from the buyer, under 80 words","rfx":{"title":string,"category":string,"scope":string,"line_ids":[ids],"questionnaire":[{"id":"q1","question":string,"critical":boolean}],"terms":{"delivery":string,"contract_period":string,"payment_terms":string,"price_basis":string,"quote_format":string,"response_due":string}}}`;
   const user=`ITEM MASTER:\n${JSON.stringify(ITEMS.map(({id,description,ply,size_mm,annual_qty,uom})=>({id,description,ply,size_mm,annual_qty,uom})))}\n\nCURRENT DRAFT:\n${JSON.stringify(S.rfx)}\n\nCONVERSATION:\n${S.rfxChat.map(m=>(m.r==="u"?"Buyer: ":"Co-pilot: ")+m.t).join("\n")}`;
-  const j=parseJSON(await ai({system:sys,user}));
+  const j=await parseOrRepair(await ai({system:sys,user}),'{"reply":string,"rfx":{...}}');
   const valid=new Set(ITEMS.map(i=>i.id));j.rfx.line_ids=(j.rfx.line_ids||[]).filter(i=>valid.has(i));
   if(!j.rfx.line_ids.length)throw new Error("The draft had no valid line items.");
   j.rfx.v=(S.rfx?.v||0)+1;S.rfx=j.rfx;S.rfxChat=S.rfxChat.filter(m=>!m.fail);S.rfxChat.push({r:"a",t:j.reply});$("dNote").textContent="";
@@ -173,7 +185,7 @@ async function extract(id){
   if(pg)pg.style.width="40%";
   const user=`RFX LINES (id, description, ply, inner size mm, uom):\n${rfxLines().map(l=>`${l.id} | ${l.description} | ${l.ply}-ply | ${l.size_mm} | ${l.uom}`).join("\n")}\n\nRFX QUESTIONNAIRE:\n${questions().map(q=>`${q.id}: ${q.question}`).join("\n")}\n\nSUPPLIER REPLY (${v.name}):\n${text}`;
   const t=await ai({system:EX_SYS,user,images,tier:images.length?"complex":"default",maxTokens:12000});
-  const j=parseJSON(t);
+  const j=await parseOrRepair(t,'{"supplier_name":string,"prices":[...],"not_quoted":[...],"commercial":{...},"questionnaire":[...],"warnings":[...]}');
   const ids=new Set(rfxLines().map(l=>l.id));j.prices=(j.prices||[]).filter(p=>ids.has(p.line_id)&&isFinite(+p.amount)).map(p=>({...p,amount:+p.amount}));
   const seen=new Set(j.prices.map(p=>p.line_id));
   j.not_quoted=(j.not_quoted||[]).filter(n=>ids.has(n.line_id)&&!seen.has(n.line_id));
@@ -322,8 +334,8 @@ function runSandbox(code,data){
 const QA_SYS=`You are a procurement analyst answering a category buyer's question about supplier quotes. All numbers MUST come from the tools: call get_dataset first, then use run_js for any arithmetic (sums, filters, splits, rankings). Never do arithmetic in your head and never invent a figure.
 run_js runs JavaScript with a variable "data" (the same object get_dataset returns) and must "return" a JSON-serialisable value.
 Be explicit about: lines a supplier did not quote (never treat missing as zero; say how you handled coverage gaps), prices flagged needs_check, freight and discount assumptions, and quality_cleared. quality_status is cleared, unknown (not answered or partial) or failed; "cleared among vendors" means quality_status cleared. If certificates_attached is false, note that certificate copies still need checking. Annual cost = inr_per_unit × annual_qty. Use ₹ crore (1 crore = 10,000,000) or lakh for totals.
-Finish with ONLY this JSON (no other text after it):
-{"answer":"direct answer first, then the reasoning in short plain sentences, under 170 words","table":{"columns":[string],"rows":[[string|number]]} or null,"chart":{"title":string,"unit":string,"labels":[string],"values":[number]} or null,"caveats":[string],"relied_on_unchecked_values":number}`;
+When you are done, call the submit_answer tool exactly once with your final answer (this is how the answer reaches the buyer). Its fields:
+{"answer":"direct answer first, then the reasoning in short plain sentences, under 170 words","table":{"columns":[string],"rows":[[string|number]]} (leave out if not useful),"chart":{"title":string,"unit":string,"labels":[string],"values":[number]} (leave out if not useful),"caveats":[string],"relied_on_unchecked_values":number}`;
 function rAsk(){
  $("sugs").innerHTML=SUGS.map((s,i)=>`<button data-s="${i}">${esc(s)}</button>`).join("");
  $("qa").innerHTML=S.qa.map((a,i)=>ansHTML(a,i)).join("")||`<p class="mute">${Object.keys(S.ext).length?"Pick a question above or type your own.":"Extract the replies first (step 3)."}</p>`;
@@ -338,19 +350,26 @@ function ansHTML(a,i){
  ${r.caveats?.length?`<ul class="small mute" style="margin:8px 0 0;padding-left:18px">${r.caveats.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}
  <details><summary>Show working (${a.log.length} tool calls)</summary>${a.log.map(x=>`<p class="small"><b>${esc(x.tool)}</b>${x.purpose?" · "+esc(x.purpose):""}</p>${x.code?`<pre>${esc(x.code)}</pre>`:""}<pre>${esc(JSON.stringify(x.out).slice(0,1500))}</pre>`).join("")}</details></div>`;
 }
+let busy=false;
 async function askQ(q){
+ if(busy)return;
  if(!Object.keys(S.ext).length){rAsk();return}
+ busy=true;document.querySelectorAll("#sugs button").forEach(b=>b.disabled=true);
  const a={q,pending:"Working… reading the comparison and running calculations.",log:[]};S.qa.unshift(a);rAsk();$("qGo").disabled=true;
  const data=dataset();
  const tools=[
   {name:"get_dataset",description:"Returns the full normalised comparison: lines, suppliers (with quality_cleared, questionnaire, freight, payment, discounts), and prices in INR per unit with needs_check flags.",inputSchema:{type:"object",properties:{}},execute:()=>{a.log.push({tool:"get_dataset",out:{lines:data.lines.length,suppliers:data.suppliers.map(s=>s.name),prices:data.prices.length}});return data}},
+  {name:"submit_answer",description:"Submit the final answer for the buyer. Call once, at the end.",inputSchema:{type:"object",properties:{answer:{type:"string"},table:{type:"object",properties:{columns:{type:"array",items:{type:"string"}},rows:{type:"array",items:{type:"array"}}}},chart:{type:"object",properties:{title:{type:"string"},unit:{type:"string"},labels:{type:"array",items:{type:"string"}},values:{type:"array",items:{type:"number"}}}},caveats:{type:"array",items:{type:"string"}},relied_on_unchecked_values:{type:"number"}},required:["answer"]},execute:x=>{a.sub=x;return{ok:true}}},
   {name:"run_js",description:"Run JavaScript over the dataset. The code receives `data` and must `return` a JSON-serialisable result. Use for every calculation.",inputSchema:{type:"object",properties:{purpose:{type:"string"},code:{type:"string"}},required:["code"]},execute:async({code,purpose})=>{const r=await runSandbox(code,JSON.parse(JSON.stringify(data)));a.log.push({tool:"run_js",purpose,code,out:r});return r}}];
  const hist=S.qa.slice(1,4).filter(x=>x.r).map(x=>`Earlier question: ${x.q}\nEarlier answer: ${x.r.answer}`).join("\n\n");
  try{
   const t=await ai({system:QA_SYS,user:(hist?`CONTEXT FROM THIS SESSION:\n${hist}\n\n`:"")+`QUESTION: ${q}`,tools,tier:"default",maxTokens:6000});
-  a.r=parseJSON(t);delete a.pending;
- }catch(e){a.error="Could not answer: "+why(e);delete a.pending}
- save();rAsk();$("qGo").disabled=false;
+  a.r=a.sub&&a.sub.answer?a.sub:await parseOrRepair(t,'{"answer":string,"table":{"columns":[],"rows":[[]]}|null,"chart":{"title","unit","labels":[],"values":[]}|null,"caveats":[],"relied_on_unchecked_values":number}');
+  if(a.r.table&&!(Array.isArray(a.r.table.columns)&&Array.isArray(a.r.table.rows)))a.r.table=null;
+  if(a.r.chart&&!(Array.isArray(a.r.chart.labels)&&Array.isArray(a.r.chart.values)))a.r.chart=null;
+  delete a.sub;delete a.pending;
+ }catch(e){a.error="Could not answer: "+why(e)+". Please ask again.";delete a.pending;delete a.sub}
+ busy=false;save();rAsk();$("qGo").disabled=false;
 }
 $("sugs").onclick=e=>{const b=e.target.closest("button");if(b)askQ(SUGS[+b.dataset.s])};
 $("qGo").onclick=()=>{const q=$("qIn").value.trim();if(q){$("qIn").value="";askQ(q)}};

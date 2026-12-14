@@ -13,7 +13,7 @@ V={
  "B":dict(name="Kaveri Corrugators",city="Hosur",mult=1.00,noise=.05),
  "C":dict(name="Deccan Box Works",city="Hyderabad",mult=0.94,noise=.04),
  "D":dict(name="Pacific Pack Solutions",city="Chennai (Singapore HQ)",mult=0.97,noise=.05),
- "E":dict(name="Ganesh Cartons",city="Bhosari, Pune",mult=None,noise=0),
+ "E":dict(name="Ganesh Cartons",city="Satpur, Nashik",mult=None,noise=0),
 }
 truth={}
 for k,v in V.items():
